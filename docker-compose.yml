@@ -26,5 +26,35 @@ services:
       timeout: 5s
       retries: 5
 
+  backend-processor:
+    build: ./backend-processor
+    environment:
+      DB_HOST: postgres
+      RABBIT_HOST: rabbitmq
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+  web-server:
+    build: ./web-server
+    ports:
+      - "8080:8080"
+    environment:
+      RABBIT_HOST: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - web-server
+
 volumes:
   pgdata:

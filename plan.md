@@ -69,15 +69,15 @@ React dostaje wynik przez WebSocket
 - [x] Zapytania przez kolejki (oddzielna kolejka `food.queries`)
 - [x] Przetwarzanie nieblokujące (202 + WebSocket)
 - [x] Oddzielne wątki dla komend i zapytań
-- [ ] Timeouty (następny krok)
-- [ ] Operacje transakcyjne (przy implementacji JPA)
+- [x] Timeouty (web-server: per-message TTL + TimeoutService → WebSocket po 10s)
+- [x] Operacje transakcyjne (@Transactional na metodach serwisowych)
 - [x] Docker (+3%) – infrastruktura w compose
 
 ### Opcjonalne punkty
 
 - [ ] Osobny serwis powiadomień e-mail (+5%)
-- [ ] Fail-fast przy problemach z DB (+3%)
-- [ ] Handshake + circuit breaker (+3%)
+- [x] Fail-fast przy problemach z DB (+3%) – HikariCP connection-timeout: 3s
+- [x] Circuit breaker (+3%) – Resilience4j @CircuitBreaker(name="database") na wszystkich metodach serwisowych
 
 ---
 
@@ -163,11 +163,14 @@ Repozytoria Spring Data JPA + wypełnienie stubów w `CommandProcessor` / `Query
 
 W `CommandProcessor` i `QueryProcessor` obsługa `@RabbitListener` z TTL na kolejce lub per-message expiration. Jeśli czas przekroczony → wiadomość ląduje w DLQ, reply z `success: false`.
 
-### Krok 5 – Frontend
+### Krok 5 – Frontend (DONE)
 
-- Koszyk + składanie zamówienia
-- Połączenie przez SockJS/STOMP
-- Polling statusu zamówienia jako fallback
+- SockJS + STOMP (@stomp/stompjs) – live WebSocket connection status
+- MenuView: Pobierz menu (GET_MENU), szybkie zamówienie (CREATE_ORDER)
+- SimView: bulk scenarios (3/5/10/20 req), tabela z czasami, timeout demo, CB demo
+- ArchView: diagram architektury, checklist punktów, ściąga do prezentacji
+- Live Log: correlationId, kolejka, czas, pasek timera dla pending requestów
+- DataInitializer: 2 restauracje × 4 dania (Pizza Roma, Burger House)
 
 ---
 
